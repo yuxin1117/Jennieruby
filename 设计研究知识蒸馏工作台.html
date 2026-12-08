@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计研究知识蒸馏工作台 · KDS v2.0</title>
+<style>
+:root{
+  --paper:#f4f2ec; --paper2:#ece9e0; --ink:#1a1a1a; --ink2:#3d3a34;
+  --muted:#7a766c; --line:#d3cec2; --red:#cf2b25; --red-soft:#e8a49f;
+  --blue:#2b5d8a; --green:#3d7a5a; --amber:#b8862b;
+  --type-concept:#cf2b25; --type-term:#2b5d8a; --type-procedure:#3d7a5a;
+  --type-work:#b8862b; --type-person:#6b5b95; --type-publication:#7a766c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--paper);color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+
+/* ---------- Header ---------- */
+header{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:2px solid var(--ink)}
+.hd-top{display:flex;align-items:center;gap:18px;padding:12px 26px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;background:var(--ink);color:var(--paper);
+  font-weight:800;font-size:12px;letter-spacing:.04em}
+.brand h1{font-size:15px;margin:0;font-weight:750;letter-spacing:.01em;white-space:nowrap}
+.brand h1 span{color:var(--red)}
+.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;font-weight:600}
+.hd-stats{margin-left:auto;display:flex;gap:22px;align-items:center}
+.hd-stat{text-align:right}
+.hd-stat b{font-size:19px;font-weight:800;line-height:1}
+.hd-stat span{display:block;font-size:9px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin-top:3px}
+.legacy-btn{margin-left:6px;padding:8px 12px;border:1px solid var(--red);color:var(--red);text-decoration:none;
+  font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;background:transparent}
+.legacy-btn:hover{background:var(--red);color:#fff}
+.legacy-btn em{font-style:normal;margin-left:4px}
+nav{display:flex;gap:2px;padding:0 26px;overflow-x:auto}
+nav a{padding:10px 14px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:650;
+  letter-spacing:.02em;white-space:nowrap;border-bottom:3px solid transparent}
+nav a:hover{color:var(--ink);background:var(--paper2)}
+nav a.on{color:var(--ink);border-bottom-color:var(--red)}
+nav a em{font-style:normal;font-size:9px;display:block;letter-spacing:.14em;color:var(--muted);font-weight:500}
+
+/* ---------- Sections ---------- */
+main{height:calc(100vh - 104px);overflow:hidden}
+section{display:none;height:100%;overflow:auto;padding:26px 30px 40px}
+section.on{display:block}
+.sec-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sec-num{font-size:11px;font-weight:800;color:var(--red);letter-spacing:.16em;align-self:flex-start;margin-top:4px}
+.sec-head h2{font-size:28px;margin:0;font-weight:800;letter-spacing:-.02em}
+.sec-head p{margin:0 0 4px auto;color:var(--muted);font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+
+/* ---------- Overview ---------- */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.card{background:#fff;border:1px solid var(--line);padding:18px}
+.card .k{font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;font-weight:700}
+.card .v{font-size:40px;font-weight:800;line-height:1.1;margin:8px 0 2px;letter-spacing:-.03em}
+.card .v small{font-size:13px;color:var(--muted);font-weight:600;margin-left:7px}
+.card .d{font-size:11px;color:var(--muted)}
+.card.accent{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.card.accent .k,.card.accent .d{color:#aaa59a}
+.panel{background:#fff;border:1px solid var(--line);padding:20px;margin-bottom:18px}
+.panel h3{font-size:14px;margin:0 0 14px;font-weight:800;letter-spacing:.02em;
+  display:flex;align-items:center;gap:9px}
+.panel h3:before{content:"";width:4px;height:15px;background:var(--red)}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12px}
+.bar-row .lb{width:88px;color:var(--ink2);font-weight:600}
+.bar-row .bar{height:9px;background:var(--paper2);flex:1;position:relative}
+.bar-row .bar i{display:block;height:100%;background:var(--ink)}
+.bar-row .bar i.red{background:var(--red)}
+.bar-row .n{width:28px;text-align:right;font-weight:700}
+.tag{display:inline-block;padding:2px 8px;border:1px solid var(--line);font-size:10px;margin:2px 3px 2px 0;color:var(--ink2);background:var(--paper)}
+.note{font-size:11px;color:var(--muted);line-height:1.8}
+
+/* ---------- Graph ---------- */
+.graph-wrap{display:flex;gap:0;height:calc(100vh - 200px);min-height:520px;background:#fff;border:1px solid var(--line)}
+.g-side{width:224px;flex:none;border-right:1px solid var(--line);padding:16px;overflow:auto}
+.g-side h4{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:800}
+.g-side .type-row{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:12px;cursor:pointer;border-radius:2px}
+.g-side .type-row:hover{background:var(--paper)}
+.g-side .type-row input{accent-color:var(--red)}
+.g-side .type-row .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.g-side .type-row .n{margin-left:auto;color:var(--muted);font-size:11px}
+.g-side .sep{height:1px;background:var(--line);margin:14px 0}
+.g-main{flex:1;position:relative;min-width:0;display:flex;flex-direction:column}
+.g-toolbar{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.g-toolbar input{flex:1;min-width:150px;padding:7px 10px;border:1px solid var(--line);background:var(--paper);font-size:12px}
+.btn{padding:7px 13px;border:1px solid var(--ink);background:#fff;color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.03em}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:#a81f1a}
+.g-canvas{flex:1;position:relative;min-height:0;overflow:hidden;background:#fff}
+#graphCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#graphCanvas.drag{cursor:grabbing}
+.g-legend{position:absolute;left:14px;bottom:12px;font-size:10px;color:var(--muted);background:#ffffffdd;padding:5px 9px;border:1px solid var(--line)}
+#detail{position:absolute;right:12px;top:12px;width:272px;background:#fff;border:1px solid var(--ink);
+  box-shadow:6px 6px 0 #1a1a1a12;padding:15px;display:none;z-index:5;max-height:calc(100% - 24px);overflow:auto}
+#detail .dt{font-size:9px;color:var(--red);font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+#detail h3{margin:4px 0 2px;font-size:18px;font-weight:800}
+#detail .en{font-size:11px;color:var(--muted);margin-bottom:10px}
+#detail .def{font-size:12px;line-height:1.8;color:var(--ink2)}
+#detail .kv{font-size:11px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#detail .kv b{color:var(--ink)}
+#detail .close{position:absolute;right:10px;top:8px;border:0;background:none;font-size:17px;color:var(--muted)}
+.timeline{height:62px;flex:none;border-top:1px solid var(--line);padding:9px 16px;display:flex;align-items:center;gap:12px;background:var(--paper)}
+.timeline .yr{font-size:26px;font-weight:800;letter-spacing:-.02em;min-width:64px;color:var(--red)}
+.timeline input[type=range]{flex:1;accent-color:var(--red)}
+.timeline .cnt{font-size:11px;color:var(--muted);min-width:96px;text-align:right}
+
+/* ---------- Workflow (topology lines, fixed no zoom) ---------- */
+.wf-controls{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.wf-controls .phase{font-size:11px;color:var(--muted);margin-left:6px}
+.wf-controls .phase b{color:var(--red)}
+.wf-viewport{overflow-x:auto;overflow-y:hidden}
+.wf-stage{position:relative;width:1180px;height:600px;border:1px solid var(--line);background:#fff;overflow:hidden}
+.wf-stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wf-badge{position:absolute;left:18px;top:16px;display:flex;align-items:center;gap:12px;z-index:4;
+  background:rgba(255,255,255,.94);border:1px solid var(--line);border-left:3px solid var(--red);padding:9px 14px}
+.wf-badge .num{font-family:Consolas,monospace;font-size:23px;font-weight:800;color:var(--red);line-height:1}
+.wf-badge .tt{font-size:12px;font-weight:750}
+.wf-badge .tt small{display:block;font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:600;margin-top:1px}
+.wf-badge .note{font-size:10px;color:var(--muted);max-width:250px;line-height:1.5}
+.wf-node{position:absolute;width:152px;transform:translate(-50%,-50%);background:#fff;
+  border:1px solid var(--line);border-top:3px solid var(--line);padding:9px 11px;z-index:3;
+  transition:all .4s ease}
+.wf-node .t{font-size:8.5px;letter-spacing:.09em;color:var(--muted);font-weight:700;text-transform:uppercase}
+.wf-node .n{font-size:12px;font-weight:750;margin:2px 0 1px}
+.wf-node .v{font-size:10px;color:var(--muted);font-family:Consolas,monospace}
+.wf-node.active{border-color:var(--red);border-top-color:var(--red);background:#fff6f5;
+  box-shadow:5px 5px 0 rgba(207,43,37,.13);transform:translate(-50%,-50%) scale(1.03)}
+.wf-node.active .t{color:var(--red)}
+.wf-node.done{border-top-color:var(--green)}
+.wf-node.done .t:after{content:" ✓";color:var(--green)}
+.wf-note{margin-top:12px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+
+/* ---------- Tables / lists ---------- */
+table{width:100%;border-collapse:collapse;background:#fff;font-size:12px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;background:var(--paper);border-top:2px solid var(--ink)}
+tbody tr:hover{background:var(--paper)}
+td .mini{font-size:10px;color:var(--muted)}
+.src-title{font-weight:700;color:var(--ink)}
+.pill{display:inline-block;padding:1px 7px;background:var(--paper2);font-size:10px;color:var(--ink2);border-radius:2px}
+.rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rule-box{border:1px solid var(--line);background:#fff;padding:16px}
+.rule-box h4{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.04em}
+.rule-box ol,.rule-box ul{margin:0;padding-left:18px;font-size:12px;color:var(--ink2);line-height:1.9}
+.rule-box .hl{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd-top">
+    <div class="brand">
+      <div class="brand-mark">KDS</div>
+      <div><h1>设计研究<span>知识蒸馏</span>工作台</h1>
+      <small>KNOWLEDGE DISTILLATION SYSTEM · v2.0</small></div>
+    </div>
+    <div class="hd-stats">
+      <div class="hd-stat"><b id="hKu">—</b><span>知识元</span></div>
+      <div class="hd-stat"><b id="hRel">—</b><span>关系</span></div>
+      <div class="hd-stat"><b id="hSrc">—</b><span>来源</span></div>
+    </div>
+    <a class="legacy-btn" href="file:///E:/ai/知识蒸馏工作台.html" target="_blank" title="打开旧版 KDS 流程演示（案例 A/B）">旧版流程演示<em>↗</em></a>
+  </div>
+  <nav id="nav">
+    <a href="#overview" class="on" data-s="overview">总览<em>OVERVIEW</em></a>
+    <a href="#graph" data-s="graph">知识元图谱<em>GRAPH</em></a>
+    <a href="#workflow" data-s="workflow">运行工作流<em>WORKFLOW</em></a>
+    <a href="#activity" data-s="activity">运行记录<em>ACTIVITY</em></a>
+    <a href="#structure" data-s="structure">知识结构<em>STRUCTURE</em></a>
+    <a href="#sources" data-s="sources">来源登记<em>SOURCES</em></a>
+    <a href="#method" data-s="method">标准与门槛<em>METHOD</em></a>
+  </nav>
+</header>
+<main>
+<section id="overview" class="on">
+  <div class="sec-head"><span class="sec-num">01 / OVERVIEW</span><h2>总览</h2><p>DESIGN RESEARCH KNOWLEDGE BASE</p></div>
+  <div class="grid4" id="ovCards"></div>
+  <div class="two">
+    <div class="panel"><h3>知识元类型分布</h3><div id="ovTypes"></div></div>
+    <div class="panel"><h3>关系谓词分布</h3><div id="ovPreds"></div></div>
+  </div>
+  <div class="panel"><h3>主题聚类（来源关键词）</h3><div id="ovKw"></div>
+    <p class="note">说明：本工作台的知识元全部从 E:/论文 下的 19 篇设计学论文中抽取，来源、证据、关系均可在“来源登记”与“知识元图谱”中回溯。</p></div>
+</section>
+
+<section id="graph">
+  <div class="sec-head"><span class="sec-num">02 / GRAPH</span><h2>知识元图谱</h2><p>SCATTER · FORCE-DIRECTED · LIVE</p></div>
+  <div class="graph-wrap">
+    <aside class="g-side">
+      <h4>知识元类型</h4><div id="typeFilter"></div>
+      <div class="sep"></div>
+      <h4>操作提示</h4>
+      <p class="note">拖动节点重排 · 拖动空白平移 · 滚轮缩放画布 · 单击节点查看定义与证据。年份时间轴可播放知识库形成过程。</p>
+    </aside>
+    <div class="g-main">
+      <div class="g-toolbar">
+        <input id="gSearch" placeholder="搜索知识元名称 / 定义 / 证据…">
+        <button class="btn" id="btnPlay">▶ 播放时间轴</button>
+        <button class="btn" id="btnReset">复位视图</button>
+      </div>
+      <div class="g-canvas" id="gCanvas">
+        <canvas id="graphCanvas"></canvas>
+        <div class="g-legend" id="gLegend"></div>
+        <div id="detail"><button class="close" id="dClose">×</button><div id="dBody"></div></div>
+      </div>
+      <div class="timeline">
+        <span class="yr" id="tlYear">—</span>
+        <input type="range" id="tlRange" min="0" max="0" value="0">
+        <span class="cnt" id="tlCount"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="workflow">
+  <div class="sec-head"><span class="sec-num">03 / WORKFLOW</span><h2>运行工作流</h2><p>KNOWLEDGE BASE DRIVEN · FIXED VIEW</p></div>
+  <div class="wf-controls">
+    <button class="btn red" id="wfPlay">▶ 运行</button>
+    <button class="btn" id="wfStep">单步 →</button>
+    <button class="btn" id="wfReset">复位</button>
+    <span class="phase" id="wfPhase">阶段：<b>待运行</b></span>
+  </div>
+  <div class="wf-viewport">
+    <div class="wf-stage" id="wfStage">
+      <svg id="wfLines"></svg>
+      <div class="wf-badge" id="wfBadge">
+        <span class="num" id="wfNum">01</span>
+        <div class="tt"><span id="wfBadgeTitle">输入与来源</span><small id="wfBadgeEn">STATE IN</small></div>
+        <span class="note" id="wfBadgeNote"></span>
+      </div>
+      <div id="wfNodes"></div>
+    </div>
+  </div>
+  <p class="wf-note">视图固定展示，未设置放大/缩小控件。曲线沿阶段拓扑连接，播放时可见信号光点沿路径流动。工作流依据本知识库实际流程绘制：19 篇来源 → 语义判读 → 知识元与关系构建 → 99 个知识元 / 100 条关系成果。</p>
+</section>
+
+<section id="activity">
+  <div class="sec-head"><span class="sec-num">04 / ACTIVITY</span><h2>运行记录</h2><p>BUILD LOG · TRACEABLE</p></div>
+  <div class="panel"><h3>知识库构建记录</h3><div id="actList"></div></div>
+</section>
+
+<section id="structure">
+  <div class="sec-head"><span class="sec-num">05 / STRUCTURE</span><h2>知识结构</h2><p>KU → TOPIC → THEME</p></div>
+  <div class="panel"><h3>五大主题簇</h3><div id="clusterBox"></div></div>
+  <div class="panel"><h3>知识元按类型浏览</h3><div id="structBrowse"></div></div>
+</section>
+
+<section id="sources">
+  <div class="sec-head"><span class="sec-num">06 / SOURCES</span><h2>来源登记</h2><p>19 PAPERS · READ ONLY</p></div>
+  <div class="panel" style="padding:0;overflow:auto"><table>
+    <thead><tr><th style="width:48px">编号</th><th>论文标题</th><th style="width:90px">作者</th><th style="width:60px">年份</th><th style="width:150px">关键词</th><th style="width:90px">类型</th></tr></thead>
+    <tbody id="srcBody"></tbody>
+  </table></div>
+</section>
+
+<section id="method">
+  <div class="sec-head"><span class="sec-num">07 / METHOD</span><h2>标准与门槛</h2><p>RULES · EVIDENCE · GATE</p></div>
+  <div class="rule-grid">
+    <div class="rule-box"><h4>分类判定顺序</h4><ol>
+      <li>一词可定义 → <span class="hl">术语</span></li>
+      <li>多术语构成的思想 → <span class="hl">概念</span></li>
+      <li>可重复的步骤 → <span class="hl">方法/程序</span></li>
+      <li>一次性时间 → <span class="hl">事件</span></li>
+      <li>可移动造物 → <span class="hl">作品</span>；文本 → <span class="hl">文献</span></li>
+      <li>自然人 → <span class="hl">人物</span></li>
+    </ol></div>
+    <div class="rule-box"><h4>证据与状态派生</h4><ul>
+      <li>每条知识元附来源编号（S01–S19）</li>
+      <li>状态由证据派生，不手工填写</li>
+      <li>置信度随关系度数提升</li>
+      <li>孤立节点需补建关系后方可入库</li>
+    </ul></div>
+    <div class="rule-box"><h4>关系门槛</h4><ul>
+      <li>使用受控谓词表（本库 11 种）</li>
+      <li>禁止 related_to / associated_with 等泛关联</li>
+      <li>关系需有明确方向</li>
+      <li>证据不足保留 pending，不强行放行</li>
+    </ul></div>
+    <div class="rule-box"><h4>质量门禁结果</h4><ul>
+      <li id="gateKu"></li><li id="gateRel"></li>
+      <li>孤立知识元：<b style="color:var(--green)">0</b></li>
+      <li>机械检查通过；语义判断由人工复核</li>
+    </ul></div>
+  </div>
+</section>
+</main>
+
+<script>
+const D = {"meta":{"title":"设计研究知识蒸馏工作台","subtitle":"DESIGN RESEARCH · KNOWLEDGE DISTILLATION","version":"v2.0 · 基于 19 篇论文构建","built":"2026-12-04"},"sources":[{"id":"S01","file":"AIGC技术在自贡扎染文创设计中的应用研究_韩美仪.md","title":"AIGC技术在自贡扎染文创设计中的应用研究","author":"韩美仪","year":2025,"keywords":["非物质文化遗产","自贡扎染","文创设计","数字化创新"],"source_type":"期刊论文","path":"E:\\论文\\AIGC技术在自贡扎染文创设计中的应用研究_韩美仪.md"},{"id":"S02","file":"“宝花垂珠”系列丝巾设计作品_李钰.md","title":"“宝花垂珠”系列丝巾设计作品","author":"李钰","year":2025,"keywords":["纹样设计","丝巾设计","传统图案应用"],"source_type":"设计作品","path":"E:\\论文\\“宝花垂珠”系列丝巾设计作品_李钰.md"},{"id":"S03","file":"中国古代设计思想在当代平面设计中的美育价值研究——以传统视觉符号的现代转译为中心_齐思远.md","title":"中国古代设计思想在当代平面设计中的美育价值研究","author":"齐思远","year":2026,"keywords":["中国古代设计思想","平面设计","美育","传统文化"],"source_type":"期刊论文","path":"E:\\论文\\中国古代设计思想在当代平面设计中的美育价值研究——以传统视觉符号的现代转译为中心_齐思远.md"},{"id":"S04","file":"中国设计话语体系_祝帅.md","title":"中国设计话语体系","author":"祝帅","year":2025,"keywords":["设计话语体系","设计理论","本土化"],"source_type":"学术随笔","path":"E:\\论文\\中国设计话语体系_祝帅.md"},{"id":"S05","file":"从观看到体验——基于具身认知的皮影戏交互设计与体验研究_罗僮毓.md","title":"从观看到体验：基于具身认知的皮影戏交互设计与体验研究","author":"罗僮毓","year":2026,"keywords":["具身交互","体验设计","皮影戏","非遗数字化","文化转译"],"source_type":"期刊论文","path":"E:\\论文\\从观看到体验——基于具身认知的皮影戏交互设计与体验研究_罗僮毓.md"},{"id":"S06","file":"八大山人花鸟画的“冷逸”情感符号分析与设计应用研究_傅小龙.md","title":"八大山人花鸟画的“冷逸”情感符号分析与设计应用研究","author":"傅小龙","year":2026,"keywords":["八大山人","冷逸","情感符号","设计应用"],"source_type":"期刊论文","path":"E:\\论文\\八大山人花鸟画的“冷逸”情感符号分析与设计应用研究_傅小龙.md"},{"id":"S07","file":"具身感知驱动的有形交互设计教学研究_林村.md","title":"具身感知驱动的有形交互设计教学研究","author":"林村","year":2026,"keywords":["具身感知","有形交互","智能设计","教学研究"],"source_type":"期刊论文","path":"E:\\论文\\具身感知驱动的有形交互设计教学研究_林村.md"},{"id":"S08","file":"基于包容性设计理念的吸入器适老化设计研究_何诗雨.md","title":"基于包容性设计理念的吸入器适老化设计研究","author":"何诗雨","year":2025,"keywords":["包容性设计","吸入器","适老化设计"],"source_type":"期刊论文","path":"E:\\论文\\基于包容性设计理念的吸入器适老化设计研究_何诗雨.md"},{"id":"S09","file":"基于编码_解码理论的文化体验类VR_严肃游戏具身交互设计研究_卿小英.md","title":"基于编码/解码理论的文化体验类VR严肃游戏具身交互设计研究","author":"卿小英","year":2025,"keywords":["编码解码理论","VR严肃游戏","具身交互","文化体验"],"source_type":"期刊论文","path":"E:\\论文\\基于编码_解码理论的文化体验类VR_严肃游戏具身交互设计研究_卿小英.md"},{"id":"S10","file":"天津海洋文化可持续文创产品设计开发研究_张旭.md","title":"天津海洋文化可持续文创产品设计开发研究","author":"张旭","year":2025,"keywords":["海洋文化","可持续设计","文创产品"],"source_type":"期刊论文","path":"E:\\论文\\天津海洋文化可持续文创产品设计开发研究_张旭.md"},{"id":"S11","file":"文博书籍的平面设计艺术实践与研究_高智勇.md","title":"文博书籍的平面设计艺术实践与研究","author":"高智勇","year":2017,"keywords":["文博书籍","平面设计","设计语言","阅读体验"],"source_type":"期刊论文","path":"E:\\论文\\文博书籍的平面设计艺术实践与研究_高智勇.md"},{"id":"S12","file":"新材料和新技术在儿童绘本设计中的应用_邱卓雅.md","title":"新材料和新技术在儿童绘本设计中的应用","author":"邱卓雅","year":2025,"keywords":["儿童绘本","新材料","新技术"],"source_type":"期刊论文","path":"E:\\论文\\新材料和新技术在儿童绘本设计中的应用_邱卓雅.md"},{"id":"S13","file":"智慧医疗赋能下社区适老化健康管理服务系统设计_卢颖.md","title":"智慧医疗赋能下社区适老化健康管理服务系统设计","author":"卢颖","year":2025,"keywords":["智慧医疗","适老化","健康管理","服务系统"],"source_type":"期刊论文","path":"E:\\论文\\智慧医疗赋能下社区适老化健康管理服务系统设计_卢颖.md"},{"id":"S14","file":"视觉传达设计中的感知重构与观看秩序_李楚楚.md","title":"视觉传达设计中的感知重构与观看秩序","author":"李楚楚","year":2025,"keywords":["视觉传达","感知重构","观看秩序","算法治理"],"source_type":"期刊论文","path":"E:\\论文\\视觉传达设计中的感知重构与观看秩序_李楚楚.md"},{"id":"S15","file":"语义驱动的景观生成式设计优化研究——以FLUX模型下儿童友好口袋公园平面设计为例_王昕洁.md","title":"语义驱动的景观生成式设计优化研究","author":"王昕洁","year":2026,"keywords":["生成式景观设计","适儿化","口袋公园","FLUX模型","专业语义映射"],"source_type":"期刊论文","path":"E:\\论文\\语义驱动的景观生成式设计优化研究——以FLUX模型下儿童友好口袋公园平面设计为例_王昕洁.md"},{"id":"S16","file":"轻度认知障碍老年人认知训练VR交互设计研究_吴磊.md","title":"轻度认知障碍老年人认知训练VR交互设计研究","author":"吴磊","year":2025,"keywords":["轻度认知障碍","虚拟现实","交互设计","适老化设计","Meta分析"],"source_type":"期刊论文","path":"E:\\论文\\轻度认知障碍老年人认知训练VR交互设计研究_吴磊.md"},{"id":"S17","file":"非遗刺绣传承发展中数字媒体艺术的应用_张雪晖.md","title":"非遗刺绣传承发展中数字媒体艺术的应用","author":"张雪晖","year":2025,"keywords":["非遗刺绣","数字媒体艺术","活态传承","应用层次模型","3D虚拟仿真"],"source_type":"期刊论文","path":"E:\\论文\\非遗刺绣传承发展中数字媒体艺术的应用_张雪晖.md"},{"id":"S18","file":"非遗活态传承视角下华佗五禽戏数字化设计研究_薛蕊.md","title":"非遗活态传承视角下华佗五禽戏数字化设计研究","author":"薛蕊","year":2026,"keywords":["非遗活态传承","五禽戏","数字化设计","视觉传达"],"source_type":"期刊论文","path":"E:\\论文\\非遗活态传承视角下华佗五禽戏数字化设计研究_薛蕊.md"},{"id":"S19","file":"非遗螺钿的数字化传承策略探究_付瑶瑶.md","title":"非遗螺钿的数字化传承策略探究","author":"付瑶瑶","year":2026,"keywords":["非遗螺钿","数字化传承","创新发展"],"source_type":"期刊论文","path":"E:\\论文\\非遗螺钿的数字化传承策略探究_付瑶瑶.md"}],"units":[{"id":"C01","type":"concept","name":"非物质文化遗产","en":"Intangible Cultural Heritage","definition":"各族人民世代相传的传统口头文学、表演艺术、传统技艺及其文化空间，是活态的文化记忆与实践体系。","evidence":"S01；S17；S18","year":2003,"attributes":{"属性":"上位概念","角色":"研究对象"},"degree":6,"verified":true,"confidence":0.94,"status":"已核验","show_year":2025},{"id":"C02","type":"concept","name":"活态传承","en":"Living Transmission","definition":"强调非遗在当代生活中持续实践、再创造与传播的传承范式，区别于静态抢救性记录。","evidence":"S17；S18；S05","year":2018,"attributes":{"属性":"传承范式","角色":"核心目标"},"degree":5,"verified":true,"confidence":0.92,"status":"已核验","show_year":2025},{"id":"C03","type":"concept","name":"非遗数字化","en":"Digitalization of ICH","definition":"运用AIGC、VR/AR、3D仿真等数字技术对非遗进行记录、保存、再现、设计与传播的系统过程。","evidence":"S01；S05；S17；S19","year":2019,"attributes":{"属性":"实践领域","角色":"研究场域"},"degree":8,"verified":true,"confidence":0.97,"status":"已核验","show_year":2025},{"id":"C04","type":"concept","name":"具身认知","en":"Embodied Cognition","definition":"认知科学理论，主张认知过程根植于身体结构、感觉运动经验与环境交互，而非离身的符号计算。","evidence":"S05；S07；S09","year":1980,"attributes":{"属性":"理论","角色":"理论依据"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"C05","type":"concept","name":"具身交互","en":"Embodied Interaction","definition":"以身体感知、动作参与和环境反馈为核心的交互设计范式，强调从观看者到操演者的角色转变。","evidence":"S05；S07；S09","year":2010,"attributes":{"属性":"交互范式","角色":"设计方法"},"degree":4,"verified":true,"confidence":0.91,"status":"已核验","show_year":2025},{"id":"C06","type":"concept","name":"文化转译","en":"Cultural Translation","definition":"将文化内涵、符号与意义转换为可被当代受众感知的视觉形态与交互体验的创造性过程。","evidence":"S05；S01；S03","year":2015,"attributes":{"属性":"设计过程","角色":"核心机制"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"C07","type":"concept","name":"感知重构","en":"Perceptual Reconstruction","definition":"在视觉传达设计中对受众的感知结构与注意路径进行重新组织，以应对算法治理下的观看秩序变化。","evidence":"S14","year":2025,"attributes":{"属性":"设计策略","角色":"理论命题"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2025},{"id":"C08","type":"concept","name":"观看秩序","en":"Viewing Order","definition":"视觉元素通过布局、层级与引导线形成的阅读与注意顺序，是视觉传达设计的核心组织方式。","evidence":"S14；S11","year":2015,"attributes":{"属性":"视觉结构","角色":"研究对象"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2017},{"id":"C09","type":"concept","name":"适老化设计","en":"Age-friendly Design","definition":"面向老年人感知、认知与行动特点，对产品、服务与环境进行可用性优化的设计取向。","evidence":"S08；S13；S16","year":2015,"attributes":{"属性":"设计取向","角色":"应用场域"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"C10","type":"concept","name":"包容性设计","en":"Inclusive Design","definition":"让尽可能多的用户在尽可能多的情境下能够使用产品与服务的设计方法，强调边缘用户的价值。","evidence":"S08","year":1990,"attributes":{"属性":"设计方法","角色":"理论依据"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"C11","type":"concept","name":"人机协同","en":"Human-AI Collaboration","definition":"人与生成式AI共同参与设计决策、方案生成与筛选的工作模式，人负责判断与背书，机器负责建议与执行。","evidence":"S01；S15","year":2023,"attributes":{"属性":"工作模式","角色":"方法支撑"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"C12","type":"concept","name":"生成式设计","en":"Generative Design","definition":"借助扩散模型、大语言模型等生成技术自动探索与优化设计方案的方法。","evidence":"S15；S01","year":2022,"attributes":{"属性":"设计方法","角色":"技术路径"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2025},{"id":"C13","type":"concept","name":"设计美育","en":"Aesthetic Education in Design","definition":"通过造物与视觉设计活动培养受众的感知力、情感与创造力，实现文化价值的教化功能。","evidence":"S03","year":2020,"attributes":{"属性":"教育功能","角色":"价值目标"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"C14","type":"concept","name":"设计话语体系","en":"Design Discourse System","definition":"关于设计概念、理论与评价标准的本土化自主表述体系，回应设计理论西化的问题。","evidence":"S04","year":2012,"attributes":{"属性":"理论体系","角色":"反思命题"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"C15","type":"concept","name":"情感符号","en":"Emotional Symbol","definition":"艺术作品中承载特定情绪与态度的形式元素，如八大山人花鸟画中的冷逸意象。","evidence":"S06","year":2022,"attributes":{"属性":"符号类型","角色":"分析对象"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2026},{"id":"C16","type":"concept","name":"可持续文创","en":"Sustainable Cultural Creative Product","definition":"在文化资源开发中兼顾生态、经济与社会可持续性的文创产品设计取向。","evidence":"S10","year":2018,"attributes":{"属性":"设计取向","角色":"价值取向"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"C17","type":"concept","name":"服务系统设计","en":"Service System Design","definition":"围绕用户旅程整合触点、流程与后台支撑的系统性设计方法。","evidence":"S13","year":2010,"attributes":{"属性":"设计方法","角色":"方法支撑"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"T01","type":"term","name":"AIGC","en":"AIGenerated Content","definition":"生成式人工智能技术，可自动生成文本、图像等内容，用于辅助非遗文创的方案生成与表现。","evidence":"S01","year":2023,"attributes":{"属性":"技术术语","角色":"技术工具"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"T02","type":"term","name":"FLUX模型","en":"FLUX Model","definition":"新一代扩散式图像生成模型，具备较强的语义理解与图像生成能力，用于景观平面方案生成。","evidence":"S15","year":2024,"attributes":{"属性":"技术术语","角色":"技术工具"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"T03","type":"term","name":"LoRA微调","en":"LoRA Fine-tuning","definition":"低秩适配微调方法，用于让生成模型学习特定专业风格与场地语义。","evidence":"S15","year":2023,"attributes":{"属性":"技术术语","角色":"训练方法"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"T04","type":"term","name":"ControlNet边界约束","en":"ControlNet Constraint","definition":"通过边缘控制维持生成结果与场地红线、几何约束一致的控制方法。","evidence":"S15","year":2023,"attributes":{"属性":"技术术语","角色":"约束方法"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"T05","type":"term","name":"3D虚拟仿真","en":"3D Virtual Simulation","definition":"利用三维建模与虚拟现实技术对非遗技艺流程进行沉浸式再现的方法。","evidence":"S17","year":2018,"attributes":{"属性":"技术术语","角色":"展示技术"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"T06","type":"term","name":"VR严肃游戏","en":"VR Serious Game","definition":"以认知训练、文化体验等非娱乐目标为导向的虚拟现实游戏化交互形式。","evidence":"S16；S09","year":2015,"attributes":{"属性":"技术术语","角色":"交互形式"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"T07","type":"term","name":"Meta分析","en":"Meta-analysis","definition":"对多项随机对照试验效应量进行统计合并的定量综述方法。","evidence":"S16","year":1976,"attributes":{"属性":"研究方法","角色":"证据方法"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"T08","type":"term","name":"探索性因子分析","en":"Exploratory Factor Analysis","definition":"从问卷数据中重组并检验潜在维度结构的统计方法，用于构建应用层次模型。","evidence":"S17","year":1950,"attributes":{"属性":"研究方法","角色":"证据方法"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"T09","type":"term","name":"编码/解码理论","en":"Encoding/Decoding Theory","definition":"霍尔提出的传播理论，强调受众对信息的三种解读立场，用于文化体验类游戏设计。","evidence":"S09","year":1980,"attributes":{"属性":"理论术语","角色":"理论依据"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2025},{"id":"T10","type":"term","name":"扎染","en":"Tie-dye","definition":"通过扎结、浸染形成的传统染织工艺，自贡扎染以纹样肌理与植物染料质感见长。","evidence":"S01","year":0,"attributes":{"属性":"非遗技艺","角色":"研究对象"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"T11","type":"term","name":"螺钿","en":"Mother-of-pearl Inlay","definition":"将贝壳薄片镶嵌于漆器等器表的传统装饰工艺，起源于商周，近现代以厚螺钿为主流。","evidence":"S19","year":0,"attributes":{"属性":"非遗技艺","角色":"研究对象"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2026},{"id":"T12","type":"term","name":"皮影戏","en":"Shadow Puppetry","definition":"以兽皮或纸板雕刻人物剪影、借助灯光投影表演的传统戏剧形式。","evidence":"S05","year":0,"attributes":{"属性":"非遗技艺","角色":"研究对象"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2026},{"id":"T13","type":"term","name":"五禽戏","en":"Five-Animal Exercises","definition":"华佗创编的模仿虎鹿熊猿鸟五种动物形态的传统导引养生功法，国家级非遗项目。","evidence":"S18","year":0,"attributes":{"属性":"非遗技艺","角色":"研究对象"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2026},{"id":"T14","type":"term","name":"非遗刺绣","en":"ICH Embroidery","definition":"以手工针法在织物上构成图案的传统技艺，面临传承人老龄化与受众断层困境。","evidence":"S17","year":0,"attributes":{"属性":"非遗技艺","角色":"研究对象"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2025},{"id":"T15","type":"term","name":"算法治理","en":"Algorithmic Governance","definition":"以算法对注意力进行实时计算并主导内容分发与视觉布局的媒介机制。","evidence":"S14","year":2020,"attributes":{"属性":"媒介术语","角色":"批判对象"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"M01","type":"procedure","name":"实时转译设计框架","en":"Real-time Translation Framework","definition":"基于具身认知理论构建的框架，将皮影造型与表演动作实时转译为可交互的视觉反馈。","evidence":"S05","year":2026,"attributes":{"属性":"设计框架","角色":"核心方法"},"degree":4,"verified":true,"confidence":0.91,"status":"已核验","show_year":2026},{"id":"M02","type":"procedure","name":"三位一体转化框架","en":"Trinity Transformation Framework","definition":"“工艺—文化—技术”三位一体的非遗数字化设计转化框架，用于指导自贡扎染文创开发。","evidence":"S01","year":2025,"attributes":{"属性":"设计框架","角色":"核心方法"},"degree":4,"verified":true,"confidence":0.91,"status":"已核验","show_year":2025},{"id":"M03","type":"procedure","name":"数字媒体艺术应用层次模型","en":"Application Hierarchy Model of Digital Media Art","definition":"通过问卷与探索性因子分析构建的四维层次模型：数字化保护、设计、传播、产业。","evidence":"S17","year":2025,"attributes":{"属性":"分析模型","角色":"核心方法"},"degree":6,"verified":true,"confidence":0.94,"status":"已核验","show_year":2025},{"id":"M04","type":"procedure","name":"协同设计工作流","en":"Collaborative Design Workflow","definition":"结合专业语义映射、LoRA微调与ControlNet约束的景观生成式设计流程。","evidence":"S15","year":2026,"attributes":{"属性":"工作流程","角色":"核心方法"},"degree":6,"verified":true,"confidence":0.94,"status":"已核验","show_year":2026},{"id":"M05","type":"procedure","name":"专业语义映射","en":"Professional Semantic Mapping","definition":"将尺度、布局、色彩与特征要素等专业设计语义转译为模型可识别的提示标签。","evidence":"S15","year":2026,"attributes":{"属性":"转译方法","角色":"关键步骤"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2026},{"id":"M06","type":"procedure","name":"适老化VR交互设计框架","en":"Age-friendly VR Interaction Framework","definition":"基于Meta分析与老年人认知特点构建的VR认知训练交互设计框架。","evidence":"S16","year":2025,"attributes":{"属性":"设计框架","角色":"核心方法"},"degree":6,"verified":true,"confidence":0.94,"status":"已核验","show_year":2025},{"id":"M07","type":"procedure","name":"屏式VR认知训练原型","en":"Screen-based VR Cognitive Training Prototype","definition":"依据适老化框架构建的半沉浸屏式VR原型，经用户测试验证可用性。","evidence":"S16","year":2025,"attributes":{"属性":"设计原型","角色":"实践产物"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"M08","type":"procedure","name":"视觉符号现代转译","en":"Modern Translation of Visual Symbols","definition":"提取传统视觉符号内涵并在版式、色彩、叙事层面进行当代设计转化的方法。","evidence":"S03","year":2026,"attributes":{"属性":"转译方法","角色":"核心方法"},"degree":5,"verified":true,"confidence":0.92,"status":"已核验","show_year":2026},{"id":"M09","type":"procedure","name":"具身感知教学路径","en":"Embodied Perception Teaching Path","definition":"由具身经验发现设计问题、以技术手段回应具体关系的设计教学路径。","evidence":"S07","year":2026,"attributes":{"属性":"教学路径","角色":"教育方法"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2026},{"id":"M10","type":"procedure","name":"数字化传播分层策略","en":"Layered Digital Communication Strategy","definition":"“先保护留存、再创新设计、广域化传播、市场化赋能”的分层递进策略。","evidence":"S17","year":2025,"attributes":{"属性":"传播策略","角色":"方法支撑"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"M11","type":"procedure","name":"文博书籍平面设计方法","en":"Graphic Design Method for Museum Books","definition":"整合文字、图形、色彩与版式，兼顾文物历史价值与阅读体验的书籍设计方法。","evidence":"S11","year":2017,"attributes":{"属性":"设计方法","角色":"专业方法"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2017},{"id":"M12","type":"procedure","name":"海洋文化文创开发策略","en":"Marine Culture Cultural-product Strategy","definition":"基于天津海洋文化资源的可持续文创产品开发策略。","evidence":"S10","year":2025,"attributes":{"属性":"开发策略","角色":"专业方法"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2025},{"id":"M13","type":"procedure","name":"螺钿数字化传承策略","en":"Digital Inheritance Strategy for Luodian","definition":"针对设计形式单一、工艺繁复、推广不足问题的数字化传承策略。","evidence":"S19","year":2026,"attributes":{"属性":"传承策略","角色":"专业方法"},"degree":4,"verified":true,"confidence":0.91,"status":"已核验","show_year":2026},{"id":"M14","type":"procedure","name":"案例研究法","en":"Case Study Method","definition":"通过典型案例的文献分析与归纳总结提出设计策略的研究方法。","evidence":"S19；S11","year":2015,"attributes":{"属性":"研究方法","角色":"证据方法"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2017},{"id":"W01","type":"work","name":"自贡扎染数字化文创","en":"Zigong Tie-dye Digital Cultural Products","definition":"以三位一体框架指导的扎染纹样数字化再设计与文创应用。","evidence":"S01","year":2025,"attributes":{"属性":"设计实践","角色":"案例"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"W02","type":"work","name":"“宝花垂珠”系列丝巾","en":"Baohua Chuzhu Silk Scarves","definition":"以传统宝花垂珠纹样为基础设计的系列丝巾作品。","evidence":"S02","year":2025,"attributes":{"属性":"设计作品","角色":"案例"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"W03","type":"work","name":"皮影戏原型交互系统","en":"Shadow Puppet Prototype System","definition":"基于实时转译框架开发的皮影戏交互原型，支持身体参与与文化体验。","evidence":"S05","year":2026,"attributes":{"属性":"交互原型","角色":"案例"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2026},{"id":"W04","type":"work","name":"八大山人花鸟画设计转化","en":"Bada Shanren Design Translation","definition":"将冷逸情感符号转译为现代平面设计元素的设计应用实践。","evidence":"S06","year":2026,"attributes":{"属性":"设计应用","角色":"案例"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2026},{"id":"W05","type":"work","name":"吸入器适老化设计","en":"Age-friendly Inhaler Design","definition":"基于包容性设计理念对吸入器进行操作流程与形态的适老化改良设计。","evidence":"S08","year":2025,"attributes":{"属性":"产品设计","角色":"案例"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"W06","type":"work","name":"社区适老化健康管理服务系统","en":"Community Elderly Health Service System","definition":"智慧医疗赋能下的社区健康管理服务系统设计。","evidence":"S13","year":2025,"attributes":{"属性":"服务系统","角色":"案例"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"W07","type":"work","name":"儿童友好口袋公园平面设计","en":"Child-friendly Pocket Park Plan","definition":"基于FLUX模型与语义映射生成的儿童友好口袋公园平面方案。","evidence":"S15","year":2026,"attributes":{"属性":"生成设计","角色":"案例"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2026},{"id":"W08","type":"work","name":"文创书籍装帧设计","en":"Museum Book Design","definition":"《北京现存祠庙建筑研究》等三本文博书籍的装帧与版式设计实践。","evidence":"S11","year":2017,"attributes":{"属性":"书籍设计","角色":"案例"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2017},{"id":"W09","type":"work","name":"非遗刺绣3D虚拟仿真","en":"Embroidery 3D Simulation","definition":"以3D虚拟仿真与AR交互为核心的非遗刺绣技艺展示实践。","evidence":"S17","year":2025,"attributes":{"属性":"数字展示","角色":"案例"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"W10","type":"work","name":"华佗五禽戏数字化设计","en":"Five-Animal Exercises Digital Design","definition":"基于活态传承视角的五禽戏数字化表达与传播路径设计。","evidence":"S18","year":2026,"attributes":{"属性":"数字化设计","角色":"案例"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"W11","type":"work","name":"螺钿数字化传承设计","en":"Luodian Digital Inheritance Design","definition":"针对螺钿工艺的数字化记录、展示与传播设计。","evidence":"S19","year":2026,"attributes":{"属性":"数字化设计","角色":"案例"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2026},{"id":"W12","type":"work","name":"儿童绘本新材料应用","en":"Children's Picture Book New Materials","definition":"将新材料与新技术应用于儿童绘本形态与互动体验的设计探索。","evidence":"S12","year":2025,"attributes":{"属性":"书籍设计","角色":"案例"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P01","type":"person","name":"韩美仪","en":"Han Meiyi","definition":"研究AIGC技术在非遗扎染文创设计中的应用。","evidence":"S01","year":2025,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P02","type":"person","name":"李钰","en":"Li Yu","definition":"丝巾纹样设计研究者，“宝花垂珠”系列作者。","evidence":"S02","year":2025,"attributes":{"身份":"研究者","机构":"中央民族大学"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P03","type":"person","name":"齐思远","en":"Qi Siyuan","definition":"研究中国古代设计思想在平面设计中的美育价值。","evidence":"S03","year":2026,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"P04","type":"person","name":"祝帅","en":"Zhu Shuai","definition":"设计理论学者，探讨中国设计话语体系建构。","evidence":"S04","year":2025,"attributes":{"身份":"学者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P05","type":"person","name":"罗僮毓","en":"Luo Tongyu","definition":"研究具身认知视角下的皮影戏交互设计。","evidence":"S05","year":2026,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"P06","type":"person","name":"傅小龙","en":"Fu Xiaolong","definition":"研究八大山人花鸟画情感符号与设计应用。","evidence":"S06","year":2026,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"P07","type":"person","name":"林村","en":"Lin Cun","definition":"研究具身感知驱动的有形交互设计教学。","evidence":"S07","year":2026,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"P08","type":"person","name":"何诗雨","en":"He Shiyu","definition":"研究包容性设计理念下的吸入器适老化设计。","evidence":"S08","year":2025,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P09","type":"person","name":"卿小英","en":"Qing Xiaoying","definition":"研究编码/解码理论下的VR严肃游戏具身交互。","evidence":"S09","year":2025,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P10","type":"person","name":"张旭","en":"Zhang Xu","definition":"研究天津海洋文化可持续文创产品开发。","evidence":"S10","year":2025,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P11","type":"person","name":"高智勇","en":"Gao Zhiyong","definition":"文博书籍平面设计实践者与研究者。","evidence":"S11","year":2017,"attributes":{"身份":"设计师","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2017},{"id":"P12","type":"person","name":"邱卓雅","en":"Qiu Zhuoya","definition":"研究新材料新技术在儿童绘本中的应用。","evidence":"S12","year":2025,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P13","type":"person","name":"卢颖","en":"Lu Ying","definition":"研究智慧医疗赋能的社区适老化服务系统。","evidence":"S13","year":2025,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P14","type":"person","name":"李楚楚","en":"Li Chuchu","definition":"研究视觉传达中的感知重构与观看秩序。","evidence":"S14","year":2025,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P15","type":"person","name":"王昕洁","en":"Wang Xinjie","definition":"研究语义驱动的景观生成式设计优化。","evidence":"S15","year":2026,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"P16","type":"person","name":"吴磊","en":"Wu Lei","definition":"研究轻度认知障碍老年人认知训练VR交互设计。","evidence":"S16","year":2025,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P17","type":"person","name":"张雪晖","en":"Zhang Xuehui","definition":"研究非遗刺绣中数字媒体艺术的应用。","evidence":"S17","year":2025,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"P18","type":"person","name":"薛蕊","en":"Xue Rui","definition":"研究华佗五禽戏的数字化设计。","evidence":"S18","year":2026,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"P19","type":"person","name":"付瑶瑶","en":"Fu Yaoyao","definition":"研究非遗螺钿的数字化传承策略。","evidence":"S19","year":2026,"attributes":{"身份":"研究者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"P20","type":"person","name":"八大山人","en":"Bada Shanren","definition":"明末清初画家，其花鸟画冷逸情感符号被转译用于现代设计。","evidence":"S06","year":1640,"attributes":{"身份":"艺术家","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"P21","type":"person","name":"华佗","en":"Hua Tuo","definition":"东汉医学家，相传创编五禽戏导引养生功法。","evidence":"S18","year":190,"attributes":{"身份":"医学家","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"P22","type":"person","name":"斯图亚特·霍尔","en":"Stuart Hall","definition":"文化研究学者，提出编码/解码传播理论。","evidence":"S09","year":1980,"attributes":{"身份":"学者","机构":"——"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"S01","type":"publication","name":"AIGC技术在自贡扎染文创设计中的应用研究","en":"","definition":"来源文献：韩美仪（2025），期刊论文。关键词：非物质文化遗产；自贡扎染；文创设计；数字化创新。","evidence":"S01","year":2025,"attributes":{"作者":"韩美仪","类型":"期刊论文"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"S02","type":"publication","name":"“宝花垂珠”系列丝巾设计作品","en":"","definition":"来源文献：李钰（2025），设计作品。关键词：纹样设计；丝巾设计；传统图案应用。","evidence":"S02","year":2025,"attributes":{"作者":"李钰","类型":"设计作品"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"S03","type":"publication","name":"中国古代设计思想在当代平面设计中的美育价值研究","en":"","definition":"来源文献：齐思远（2026），期刊论文。关键词：中国古代设计思想；平面设计；美育；传统文化。","evidence":"S03","year":2026,"attributes":{"作者":"齐思远","类型":"期刊论文"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2026},{"id":"S04","type":"publication","name":"中国设计话语体系","en":"","definition":"来源文献：祝帅（2025），学术随笔。关键词：设计话语体系；设计理论；本土化。","evidence":"S04","year":2025,"attributes":{"作者":"祝帅","类型":"学术随笔"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"S05","type":"publication","name":"从观看到体验：基于具身认知的皮影戏交互设计与体验研究","en":"","definition":"来源文献：罗僮毓（2026），期刊论文。关键词：具身交互；体验设计；皮影戏；非遗数字化；文化转译。","evidence":"S05","year":2026,"attributes":{"作者":"罗僮毓","类型":"期刊论文"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2026},{"id":"S06","type":"publication","name":"八大山人花鸟画的“冷逸”情感符号分析与设计应用研究","en":"","definition":"来源文献：傅小龙（2026），期刊论文。关键词：八大山人；冷逸；情感符号；设计应用。","evidence":"S06","year":2026,"attributes":{"作者":"傅小龙","类型":"期刊论文"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"S07","type":"publication","name":"具身感知驱动的有形交互设计教学研究","en":"","definition":"来源文献：林村（2026），期刊论文。关键词：具身感知；有形交互；智能设计；教学研究。","evidence":"S07","year":2026,"attributes":{"作者":"林村","类型":"期刊论文"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2026},{"id":"S08","type":"publication","name":"基于包容性设计理念的吸入器适老化设计研究","en":"","definition":"来源文献：何诗雨（2025），期刊论文。关键词：包容性设计；吸入器；适老化设计。","evidence":"S08","year":2025,"attributes":{"作者":"何诗雨","类型":"期刊论文"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"S09","type":"publication","name":"基于编码/解码理论的文化体验类VR严肃游戏具身交互设计研究","en":"","definition":"来源文献：卿小英（2025），期刊论文。关键词：编码解码理论；VR严肃游戏；具身交互；文化体验。","evidence":"S09","year":2025,"attributes":{"作者":"卿小英","类型":"期刊论文"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"S10","type":"publication","name":"天津海洋文化可持续文创产品设计开发研究","en":"","definition":"来源文献：张旭（2025），期刊论文。关键词：海洋文化；可持续设计；文创产品。","evidence":"S10","year":2025,"attributes":{"作者":"张旭","类型":"期刊论文"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"S11","type":"publication","name":"文博书籍的平面设计艺术实践与研究","en":"","definition":"来源文献：高智勇（2017），期刊论文。关键词：文博书籍；平面设计；设计语言；阅读体验。","evidence":"S11","year":2017,"attributes":{"作者":"高智勇","类型":"期刊论文"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2017},{"id":"S12","type":"publication","name":"新材料和新技术在儿童绘本设计中的应用","en":"","definition":"来源文献：邱卓雅（2025），期刊论文。关键词：儿童绘本；新材料；新技术。","evidence":"S12","year":2025,"attributes":{"作者":"邱卓雅","类型":"期刊论文"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"S13","type":"publication","name":"智慧医疗赋能下社区适老化健康管理服务系统设计","en":"","definition":"来源文献：卢颖（2025），期刊论文。关键词：智慧医疗；适老化；健康管理；服务系统。","evidence":"S13","year":2025,"attributes":{"作者":"卢颖","类型":"期刊论文"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2025},{"id":"S14","type":"publication","name":"视觉传达设计中的感知重构与观看秩序","en":"","definition":"来源文献：李楚楚（2025），期刊论文。关键词：视觉传达；感知重构；观看秩序；算法治理。","evidence":"S14","year":2025,"attributes":{"作者":"李楚楚","类型":"期刊论文"},"degree":2,"verified":true,"confidence":0.88,"status":"已核验","show_year":2025},{"id":"S15","type":"publication","name":"语义驱动的景观生成式设计优化研究","en":"","definition":"来源文献：王昕洁（2026），期刊论文。关键词：生成式景观设计；适儿化；口袋公园；FLUX模型；专业语义映射。","evidence":"S15","year":2026,"attributes":{"作者":"王昕洁","类型":"期刊论文"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2026},{"id":"S16","type":"publication","name":"轻度认知障碍老年人认知训练VR交互设计研究","en":"","definition":"来源文献：吴磊（2025），期刊论文。关键词：轻度认知障碍；虚拟现实；交互设计；适老化设计；Meta分析。","evidence":"S16","year":2025,"attributes":{"作者":"吴磊","类型":"期刊论文"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2025},{"id":"S17","type":"publication","name":"非遗刺绣传承发展中数字媒体艺术的应用","en":"","definition":"来源文献：张雪晖（2025），期刊论文。关键词：非遗刺绣；数字媒体艺术；活态传承；应用层次模型；3D虚拟仿真。","evidence":"S17","year":2025,"attributes":{"作者":"张雪晖","类型":"期刊论文"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2025},{"id":"S18","type":"publication","name":"非遗活态传承视角下华佗五禽戏数字化设计研究","en":"","definition":"来源文献：薛蕊（2026），期刊论文。关键词：非遗活态传承；五禽戏；数字化设计；视觉传达。","evidence":"S18","year":2026,"attributes":{"作者":"薛蕊","类型":"期刊论文"},"degree":1,"verified":true,"confidence":0.86,"status":"已核验","show_year":2026},{"id":"S19","type":"publication","name":"非遗螺钿的数字化传承策略探究","en":"","definition":"来源文献：付瑶瑶（2026），期刊论文。关键词：非遗螺钿；数字化传承；创新发展。","evidence":"S19","year":2026,"attributes":{"作者":"付瑶瑶","类型":"期刊论文"},"degree":3,"verified":true,"confidence":0.9,"status":"已核验","show_year":2026}],"relations":[{"source":"P01","target":"S01","predicate":"authored_by","evidence":"S01","note":"韩美仪 撰写该文献"},{"source":"P02","target":"S02","predicate":"authored_by","evidence":"S02","note":"李钰 撰写该文献"},{"source":"P03","target":"S03","predicate":"authored_by","evidence":"S03","note":"齐思远 撰写该文献"},{"source":"P04","target":"S04","predicate":"authored_by","evidence":"S04","note":"祝帅 撰写该文献"},{"source":"P05","target":"S05","predicate":"authored_by","evidence":"S05","note":"罗僮毓 撰写该文献"},{"source":"P06","target":"S06","predicate":"authored_by","evidence":"S06","note":"傅小龙 撰写该文献"},{"source":"P07","target":"S07","predicate":"authored_by","evidence":"S07","note":"林村 撰写该文献"},{"source":"P08","target":"S08","predicate":"authored_by","evidence":"S08","note":"何诗雨 撰写该文献"},{"source":"P09","target":"S09","predicate":"authored_by","evidence":"S09","note":"卿小英 撰写该文献"},{"source":"P10","target":"S10","predicate":"authored_by","evidence":"S10","note":"张旭 撰写该文献"},{"source":"P11","target":"S11","predicate":"authored_by","evidence":"S11","note":"高智勇 撰写该文献"},{"source":"P12","target":"S12","predicate":"authored_by","evidence":"S12","note":"邱卓雅 撰写该文献"},{"source":"P13","target":"S13","predicate":"authored_by","evidence":"S13","note":"卢颖 撰写该文献"},{"source":"P14","target":"S14","predicate":"authored_by","evidence":"S14","note":"李楚楚 撰写该文献"},{"source":"P15","target":"S15","predicate":"authored_by","evidence":"S15","note":"王昕洁 撰写该文献"},{"source":"P16","target":"S16","predicate":"authored_by","evidence":"S16","note":"吴磊 撰写该文献"},{"source":"P17","target":"S17","predicate":"authored_by","evidence":"S17","note":"张雪晖 撰写该文献"},{"source":"P18","target":"S18","predicate":"authored_by","evidence":"S18","note":"薛蕊 撰写该文献"},{"source":"P19","target":"S19","predicate":"authored_by","evidence":"S19","note":"付瑶瑶 撰写该文献"},{"source":"S05","target":"M01","predicate":"proposes","evidence":"S05","note":"提出实时转译设计框架"},{"source":"S01","target":"M02","predicate":"proposes","evidence":"S01","note":"提出三位一体转化框架"},{"source":"S17","target":"M03","predicate":"proposes","evidence":"S17","note":"构建应用层次模型"},{"source":"S15","target":"M04","predicate":"proposes","evidence":"S15","note":"提出协同设计工作流"},{"source":"S15","target":"M05","predicate":"proposes","evidence":"S15","note":"运用专业语义映射"},{"source":"S16","target":"M06","predicate":"proposes","evidence":"S16","note":"构建适老化VR交互框架"},{"source":"S16","target":"M07","predicate":"proposes","evidence":"S16","note":"构建屏式VR原型"},{"source":"S03","target":"M08","predicate":"proposes","evidence":"S03","note":"提出视觉符号现代转译"},{"source":"S07","target":"M09","predicate":"proposes","evidence":"S07","note":"归纳具身感知教学路径"},{"source":"S17","target":"M10","predicate":"proposes","evidence":"S17","note":"提出数字化传播分层策略"},{"source":"S11","target":"M11","predicate":"proposes","evidence":"S11","note":"总结文博书籍设计方法"},{"source":"S10","target":"M12","predicate":"proposes","evidence":"S10","note":"提出海洋文化文创策略"},{"source":"S19","target":"M13","predicate":"proposes","evidence":"S19","note":"提出螺钿数字化传承策略"},{"source":"S14","target":"C07","predicate":"proposes","evidence":"S14","note":"提出感知重构命题"},{"source":"S04","target":"C14","predicate":"proposes","evidence":"S04","note":"反思设计话语体系"},{"source":"S09","target":"T09","predicate":"proposes","evidence":"S09","note":"采用编码解码理论"},{"source":"M01","target":"W03","predicate":"applies_to","evidence":"","note":"开发皮影戏交互原型"},{"source":"M02","target":"W01","predicate":"applies_to","evidence":"","note":"指导扎染文创开发"},{"source":"M03","target":"W09","predicate":"applies_to","evidence":"","note":"验证刺绣3D仿真"},{"source":"M04","target":"W07","predicate":"applies_to","evidence":"","note":"生成口袋公园方案"},{"source":"M05","target":"W07","predicate":"applies_to","evidence":"","note":"映射专业语义"},{"source":"M06","target":"W08","predicate":"applies_to","evidence":"","note":"构建认知训练原型"},{"source":"M08","target":"W04","predicate":"applies_to","evidence":"","note":"转译八大山人符号"},{"source":"M11","target":"W08","predicate":"applies_to","evidence":"","note":"用于文博书籍设计"},{"source":"M12","target":"W02","predicate":"applies_to","evidence":"","note":"指导文创开发"},{"source":"M13","target":"W11","predicate":"applies_to","evidence":"","note":"用于螺钿数字化设计"},{"source":"C04","target":"M01","predicate":"underpins","evidence":"","note":"具身认知支撑实时转译"},{"source":"C05","target":"M01","predicate":"underpins","evidence":"","note":"具身交互支撑原型设计"},{"source":"C02","target":"M03","predicate":"underpins","evidence":"","note":"活态传承支撑层次模型"},{"source":"C11","target":"M02","predicate":"underpins","evidence":"","note":"人机协同支撑转化框架"},{"source":"C12","target":"M04","predicate":"underpins","evidence":"","note":"生成式设计支撑工作流"},{"source":"C09","target":"M06","predicate":"underpins","evidence":"","note":"适老化支撑VR框架"},{"source":"C10","target":"M06","predicate":"underpins","evidence":"","note":"包容性设计支撑框架"},{"source":"C06","target":"M08","predicate":"underpins","evidence":"","note":"文化转译支撑视觉转译"},{"source":"C15","target":"M08","predicate":"underpins","evidence":"","note":"情感符号作为转译对象"},{"source":"C13","target":"M08","predicate":"underpins","evidence":"","note":"美育作为价值目标"},{"source":"C17","target":"M11","predicate":"underpins","evidence":"","note":"服务系统支撑书籍设计"},{"source":"C16","target":"M12","predicate":"underpins","evidence":"","note":"可持续导向支撑文创策略"},{"source":"C05","target":"M09","predicate":"underpins","evidence":"","note":"具身交互支撑教学路径"},{"source":"C03","target":"M13","predicate":"underpins","evidence":"","note":"数字化支撑传承策略"},{"source":"T01","target":"M02","predicate":"used_in","evidence":"","note":"AIGC用于转化框架"},{"source":"T02","target":"M04","predicate":"used_in","evidence":"","note":"FLUX用于生成工作流"},{"source":"T03","target":"M04","predicate":"used_in","evidence":"","note":"LoRA用于风格微调"},{"source":"T04","target":"M04","predicate":"used_in","evidence":"","note":"ControlNet用于边界约束"},{"source":"T05","target":"M03","predicate":"used_in","evidence":"","note":"3D仿真用于层次模型"},{"source":"T06","target":"M06","predicate":"used_in","evidence":"","note":"VR严肃游戏用于训练框架"},{"source":"T07","target":"M06","predicate":"used_in","evidence":"","note":"Meta分析提供量化依据"},{"source":"T08","target":"M03","predicate":"used_in","evidence":"","note":"EFA构建层次模型"},{"source":"T09","target":"M09","predicate":"used_in","evidence":"","note":"编码解码理论支撑教学设计"},{"source":"T14","target":"M03","predicate":"used_in","evidence":"","note":"刺绣作为研究对象"},{"source":"T10","target":"C03","predicate":"instance_of","evidence":"","note":"扎染数字化转化"},{"source":"T10","target":"C01","predicate":"instance_of","evidence":"","note":"扎染数字化转化"},{"source":"C02","target":"C01","predicate":"part_of","evidence":"","note":"活态传承属于非遗保护范式"},{"source":"C05","target":"C04","predicate":"derived_from","evidence":"","note":"具身交互源于具身认知理论"},{"source":"C08","target":"C07","predicate":"part_of","evidence":"","note":"观看秩序是感知重构的组成部分"},{"source":"T15","target":"C07","predicate":"critiques","evidence":"","note":"算法治理构成感知重构的批判背景"},{"source":"T11","target":"C03","predicate":"instance_of","evidence":"","note":"螺钿数字化传承"},{"source":"T11","target":"C01","predicate":"instance_of","evidence":"","note":"螺钿数字化传承"},{"source":"T12","target":"C03","predicate":"instance_of","evidence":"","note":"皮影戏交互转译"},{"source":"T12","target":"C01","predicate":"instance_of","evidence":"","note":"皮影戏交互转译"},{"source":"T13","target":"C03","predicate":"instance_of","evidence":"","note":"五禽戏数字化设计"},{"source":"T13","target":"C01","predicate":"instance_of","evidence":"","note":"五禽戏数字化设计"},{"source":"T14","target":"C03","predicate":"instance_of","evidence":"","note":"刺绣数字化应用"},{"source":"T14","target":"C01","predicate":"instance_of","evidence":"","note":"刺绣数字化应用"},{"source":"W03","target":"C05","predicate":"instantiates","evidence":"","note":"体现具身交互"},{"source":"W03","target":"C02","predicate":"instantiates","evidence":"","note":"体现活态传承"},{"source":"W01","target":"C03","predicate":"instantiates","evidence":"","note":"体现非遗数字化"},{"source":"W04","target":"C15","predicate":"instantiates","evidence":"","note":"体现情感符号"},{"source":"W05","target":"C10","predicate":"instantiates","evidence":"","note":"体现包容性设计"},{"source":"W06","target":"C17","predicate":"instantiates","evidence":"","note":"体现服务系统设计"},{"source":"W07","target":"C12","predicate":"instantiates","evidence":"","note":"体现生成式设计"},{"source":"W09","target":"C02","predicate":"instantiates","evidence":"","note":"体现活态传承"},{"source":"W10","target":"C02","predicate":"instantiates","evidence":"","note":"体现活态传承"},{"source":"W11","target":"C03","predicate":"instantiates","evidence":"","note":"体现非遗数字化"},{"source":"W02","target":"C06","predicate":"instantiates","evidence":"","note":"体现文化转译"},{"source":"W12","target":"C12","predicate":"instantiates","evidence":"","note":"体现新技术应用"},{"source":"M14","target":"M13","predicate":"used_in","evidence":"","note":"案例研究法支撑螺钿传承策略"},{"source":"M14","target":"S19","predicate":"used_in","evidence":"S19","note":"案例研究法用于该文献"},{"source":"P20","target":"C15","predicate":"originates","evidence":"","note":"冷逸情感符号来源"},{"source":"P21","target":"T13","predicate":"originates","evidence":"","note":"创编五禽戏"},{"source":"P22","target":"T09","predicate":"originates","evidence":"","note":"提出编码解码理论"}],"types":{"concept":"概念","term":"术语","procedure":"方法/程序","work":"作品/案例","person":"人物","publication":"文献"},"preds":{"proposes":"提出","applies_to":"应用于","underpins":"支撑","used_in":"用于","instance_of":"实例属于","part_of":"部分属于","derived_from":"源于","critiques":"回应","instantiates":"体现于","originates":"首创","authored_by":"撰写"},"stats":{"unit_count":99,"relation_count":100,"source_count":19,"type_counts":{"概念":17,"术语":15,"方法/程序":14,"作品/案例":12,"人物":22,"文献":19},"pred_counts":{"提出":16,"应用于":10,"支撑":14,"用于":12,"实例属于":10,"部分属于":2,"源于":1,"回应":1,"体现于":12,"首创":3,"撰写":19},"year_min":190,"year_max":2026},"years":[2017,2025,2026]};
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+$('#hKu').textContent=D.stats.unit_count; $('#hRel').textContent=D.stats.relation_count; $('#hSrc').textContent=D.stats.source_count;
+$('#gateKu').textContent='知识元：'+D.stats.unit_count+' 条已核验';
+$('#gateRel').textContent='关系：'+D.stats.relation_count+' 条受控谓词';
+
+/* ---------- Nav ---------- */
+$$('#nav a').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault();
+  $$('#nav a').forEach(x=>x.classList.remove('on'));
+  $$('section').forEach(x=>x.classList.remove('on'));
+  a.classList.add('on'); $('#'+a.dataset.s).classList.add('on');
+  if(a.dataset.s==='graph') setTimeout(resizeCanvas,30);
+}));
+
+/* ---------- Overview ---------- */
+const ovCards=[
+ ['知识元总量',D.stats.unit_count,'UNITS','从 19 篇论文抽取'],
+ ['知识关系',D.stats.relation_count,'RELATIONS','11 类受控谓词'],
+ ['来源论文',D.stats.source_count,'SOURCES','E:/论文 已登记'],
+ ['孤立节点',0,'ISOLATED','全部建立连接'],
+];
+$('#ovCards').innerHTML=ovCards.map((c,i)=>`<div class="card ${i===0?'accent':''}"><div class="k">${c[2]}</div><div class="v">${c[1]}<small> ${c[3]}</small></div><div class="d">${c[2]==='UNITS'?'可追溯的最小知识单元':c[2]==='RELATIONS'?'有向 · 带证据':'来源只追加不改写'}</div></div>`).join('');
+function barBox(obj,red){
+  const mx=Math.max(...Object.values(obj));
+  return Object.entries(obj).map(([k,v])=>`<div class="bar-row"><span class="lb">${k}</span><span class="bar"><i class="${red?'red':''}" style="width:${(v/mx*100).toFixed(0)}%"></i></span><span class="n">${v}</span></div>`).join('');
+}
+$('#ovTypes').innerHTML=barBox(D.stats.type_counts,true);
+$('#ovPreds').innerHTML=barBox(D.stats.pred_counts,false);
+const kwCount={};D.sources.forEach(s=>s.keywords.forEach(k=>kwCount[k]=(kwCount[k]||0)+1));
+$('#ovKw').innerHTML=Object.entries(kwCount).sort((a,b)=>b[1]-a[1]).slice(0,26).map(([k,v])=>`<span class="tag">${k}${v>1?' ×'+v:''}</span>`).join('');
+
+/* ---------- Graph ---------- */
+const TYPE_COLOR={concept:'var(--type-concept)',term:'var(--type-term)',procedure:'var(--type-procedure)',work:'var(--type-work)',person:'var(--type-person)',publication:'var(--type-publication)'};
+const CANVAS_COLOR={concept:'#cf2b25',term:'#2b5d8a',procedure:'#3d7a5a',work:'#b8862b',person:'#6b5b95',publication:'#9a958b'};
+$('#typeFilter').innerHTML=Object.entries(D.types).map(([k,v])=>`<label class="type-row"><input type="checkbox" checked data-t="${k}"><span class="dot" style="background:${TYPE_COLOR[k]}"></span>${v}<span class="n">${D.units.filter(u=>u.type===k).length}</span></label>`).join('');
+$('#gLegend').textContent='节点大小 = 关系度数 · 连线颜色 = 谓词类型';
+
+const cv=$('#graphCanvas'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=window.devicePixelRatio||1;
+let nodes=[],edges=[],idx={},hidden={},query='',curYear=Math.max(...D.years),selected=null;
+let view={x:0,y:0,k:1},gesture=null,playing=false,timer=null;
+
+function resizeCanvas(){
+  const r=$('#gCanvas').getBoundingClientRect(); W=r.width; H=r.height;
+  cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+function initGraph(){
+  resizeCanvas();
+  const cx=W/2, cy=H/2;
+  D.units.forEach((u,i)=>{
+    const a=(i*2.399963), rad=70+Math.sqrt(i)*34;
+    nodes.push({id:u.id,data:u,x:cx+Math.cos(a)*rad,y:cy+Math.sin(a)*rad,vx:0,vy:0,fixed:false});
+    idx[u.id]=nodes[nodes.length-1];
+  });
+  D.relations.forEach(r=>{ if(idx[r.source]&&idx[r.target]) edges.push({...r,a:idx[r.source],b:idx[r.target]}); });
+  Object.keys(D.types).forEach(t=>hidden[t]=false);
+  $('#tlRange').min=Math.min(...D.years); $('#tlRange').max=Math.max(...D.years);
+  $('#tlRange').value=curYear; updateTimeline();
+  requestAnimationFrame(tick);
+}
+function sim(){
+  const active=nodes.filter(n=>visible(n));
+  // 斥力
+  for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
+    const a=active[i],b=active[j];let dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy||1;
+    if(d2>420000) continue;
+    const d=Math.sqrt(d2),f=Math.min(6.5,5200/d2);
+    const ux=dx/d,uy=dy/d;a.vx-=ux*f;a.vy-=uy*f;b.vx+=ux*f;b.vy+=uy*f;
+  }
+  // 弹簧
+  edges.forEach(e=>{
+    if(!visibleNode(e.a)||!visibleNode(e.b))return;
+    let dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+    const want=118, f=(d-want)*0.008;
+    const ux=dx/d,uy=dy/d;e.a.vx+=ux*f;e.a.vy+=uy*f;e.b.vx-=ux*f;e.b.vy-=uy*f;
+  });
+  // 向心 + 阻尼
+  active.forEach(n=>{
+    if(n.fixed)return;
+    n.vx+=(W/2-n.x)*0.0016; n.vy+=(H/2-n.y)*0.0016;
+    n.vx*=0.86;n.vy*=0.86;
+    const sp=Math.hypot(n.vx,n.vy);
+    if(sp>7){n.vx=n.vx/sp*7;n.vy=n.vy/sp*7;}
+    n.x+=n.vx;n.y+=n.vy;
+  });
+}
+function visibleNode(n){return !hidden[n.data.type] && n.data.show_year<=curYear && matchQuery(n.data);}
+function visible(n){return visibleNode(n);}
+function matchQuery(u){
+  if(!query)return true;
+  const s=(u.name+u.en+u.definition+u.evidence).toLowerCase();
+  return s.includes(query);
+}
+function tick(){
+  if($('#graph').classList.contains('on')){
+    sim(); draw();
+  }
+  requestAnimationFrame(tick);
+}
+function draw(){
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.k,view.k);
+  // 边
+  edges.forEach(e=>{
+    if(!visibleNode(e.a)||!visibleNode(e.b))return;
+    ctx.strokeStyle='#d8d3c8';ctx.lineWidth=1;ctx.globalAlpha=.75;
+    ctx.beginPath();ctx.moveTo(e.a.x,e.a.y);ctx.lineTo(e.b.x,e.b.y);ctx.stroke();
+    ctx.globalAlpha=1;
+  });
+  // 节点
+  nodes.forEach(n=>{
+    if(!visible(n))return;
+    const r=5+Math.min(n.data.degree,9)*0.8;
+    const c=CANVAS_COLOR[n.data.type]||'#888';
+    ctx.beginPath();ctx.arc(n.x,n.y,r+4,0,Math.PI*2);
+    ctx.fillStyle=c;ctx.globalAlpha=.13;ctx.fill();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(n.x,n.y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke();
+    if(selected===n.id){ctx.beginPath();ctx.arc(n.x,n.y,r+5,0,Math.PI*2);ctx.strokeStyle='#1a1a1a';ctx.lineWidth=2;ctx.stroke();}
+    ctx.font='10px "PingFang SC",Arial';
+    const tw=ctx.measureText(n.data.name).width;
+    ctx.fillStyle='rgba(255,255,255,.82)';
+    ctx.fillRect(n.x+r+3,n.y-6,tw+6,13);
+    ctx.fillStyle='#1a1a1a';
+    ctx.fillText(n.data.name,n.x+r+6,n.y+4);
+  });
+  ctx.restore();
+}
+function pick(mx,my){
+  const x=(mx-view.x)/view.k, y=(my-view.y)/view.k;
+  let best=null,bd=1e9;
+  nodes.forEach(n=>{
+    if(!visible(n))return;
+    const d=Math.hypot(n.x-x,n.y-y),r=8+Math.min(n.data.degree,9)*0.8;
+    if(d<r+6&&d<bd){bd=d;best=n;}
+  });
+  return best;
+}
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const n=pick(mx,my);
+  gesture=n?{kind:'node',n,sx:e.clientX,sy:e.clientY,nx:n.x,ny:n.y,moved:false}:
+    {kind:'pan',sx:e.clientX,sy:e.clientY,ox:view.x,oy:view.y,moved:false};
+  if(n)n.fixed=true;
+  cv.classList.add('drag');cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  if(!gesture)return;
+  const dx=e.clientX-gesture.sx,dy=e.clientY-gesture.sy;
+  if(Math.abs(dx)+Math.abs(dy)>3)gesture.moved=true;
+  if(gesture.kind==='node'){gesture.n.x=gesture.nx+dx/view.k;gesture.n.y=gesture.ny+dy/view.k;}
+  else{view.x=gesture.ox+dx;view.y=gesture.oy+dy;}
+});
+cv.addEventListener('pointerup',e=>{
+  if(!gesture)return;const g=gesture;gesture=null;cv.classList.remove('drag');
+  try{cv.releasePointerCapture(e.pointerId)}catch(_){}
+  if(g.kind==='node'){g.n.fixed=false;if(!g.moved)showDetail(g.n.data);}
+});
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const k2=Math.max(.45,Math.min(2.6,view.k*(e.deltaY<0?1.1:.9)));
+  view.x=mx-(mx-view.x)*(k2/view.k);view.y=my-(my-view.y)*(k2/view.k);view.k=k2;
+},{passive:false});
+
+function showDetail(u){
+  selected=u.id;
+  const rels=D.relations.filter(r=>r.source===u.id||r.target===u.id).slice(0,12);
+  const relHtml=rels.map(r=>{
+    const other=r.source===u.id?r.target:r.source;
+    const name=(idx[other]&&idx[other].data.name)||other;
+    return `<span class="tag">${r.source===u.id?'→':'←'} ${name} · ${D.preds[r.predicate]||r.predicate}</span>`;
+  }).join('');
+  $('#dBody').innerHTML=`<div class="dt">${D.types[u.type]} · ${u.id}</div>
+    <h3>${u.name}</h3><div class="en">${u.en}</div>
+    <div class="def">${u.definition}</div>
+    <div class="kv">证据来源：<b>${u.evidence}</b><br>
+    年份：<b>${u.show_year}</b> · 关系数：<b>${u.degree}</b> · 置信度：<b>${u.confidence}</b><br>
+    核验状态：<b>${u.status}</b></div>
+    <div class="kv">关联关系<br>${relHtml||'—'}</div>`;
+  $('#detail').style.display='block';
+}
+$('#dClose').onclick=()=>{$('#detail').style.display='none';selected=null;};
+$('#gSearch').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();});
+$$('#typeFilter input').forEach(c=>c.addEventListener('change',e=>{hidden[e.target.dataset.t]=!e.target.checked;}));
+function updateTimeline(){
+  const n=D.units.filter(u=>u.show_year<=curYear&&!hidden[u.type]&&matchQuery(u)).length;
+  $('#tlYear').textContent=curYear;
+  $('#tlCount').textContent=`显示 ${n} / ${D.units.length} 个知识元`;
+}
+$('#tlRange').addEventListener('input',e=>{curYear=+e.target.value;updateTimeline();});
+$('#btnPlay').onclick=function(){
+  if(playing){clearInterval(timer);playing=false;this.textContent='▶ 播放时间轴';return;}
+  playing=true;this.textContent='❚❚ 暂停';
+  curYear=Math.min(...D.years);$('#tlRange').value=curYear;updateTimeline();
+  timer=setInterval(()=>{
+    if(curYear>=Math.max(...D.years)){clearInterval(timer);playing=false;$('#btnPlay').textContent='▶ 播放时间轴';return;}
+    curYear++;$('#tlRange').value=curYear;updateTimeline();
+  },900);
+};
+$('#btnReset').onclick=()=>{view={x:0,y:0,k:1};curYear=Math.max(...D.years);$('#tlRange').value=curYear;updateTimeline();};
+
+/* ---------- Workflow (topology lines, fixed no zoom) ---------- */
+const WF=[
+ {tag:'INPUT',h:'输入与来源',en:'STATE IN',note:'19 篇论文建立只追加的来源清单',nodes:[
+   ['SOURCE REGISTRY','来源登记','19 篇论文',[95,100]],
+   ['FULL TEXT','论文全文','E:/论文/markdown',[95,235]],
+   ['METADATA','元数据','作者 / 年份 / 关键词',[95,375]],
+   ['INDEPENDENCE','独立性','按文献分组',[95,515]]]},
+ {tag:'INTERPRET',h:'语义判读',en:'SEMANTIC READ',note:'判定类型、绑定证据、人工复核',nodes:[
+   ['CLASSIFY TYPE','类型判读','6 类知识元',[405,130]],
+   ['CANDIDATE','候选决策','99 条知识元',[405,270]],
+   ['EVIDENCE','证据绑定','S01 — S19',[405,410]],
+   ['REVIEW','语义复核','人工核验',[405,545]]]},
+ {tag:'EXECUTE',h:'蒸馏执行',en:'DISTILL',note:'抽取定义属性，按受控谓词建立关系',nodes:[
+   ['EXTRACT','知识抽取','定义 / 属性',[715,100]],
+   ['RELATION GATE','关系门禁','100 条关系',[715,240]],
+   ['STATUS','状态派生','由证据计算',[715,380]],
+   ['INDEX','索引构建','图谱导出',[715,520]]]},
+ {tag:'RESULT',h:'结果',en:'OUTPUT',note:'产出知识元、关系、图谱与主题结构',nodes:[
+   ['KNOWLEDGE UNITS','知识元',D.stats.unit_count+' 条',[1030,130]],
+   ['RELATIONS','知识关系',D.stats.relation_count+' 条',[1030,270]],
+   ['GRAPH','知识图谱','散点动态视图',[1030,410]],
+   ['STRUCTURE','知识结构','5 大主题簇',[1030,545]]]},
+];
+const WN={};
+WF.forEach((col,c)=>col.nodes.forEach((n,r)=>{
+  const id='n'+c+'-'+r;
+  WN[id]={id,x:n[3][0],y:n[3][1],phase:c,code:n[0],name:n[1],v:n[2]};
+}));
+$('#wfNodes').innerHTML=Object.values(WN).map(n=>
+ `<div class="wf-node" id="${n.id}" style="left:${n.x}px;top:${n.y}px"><div class="t">${n.code}</div><div class="n">${n.name}</div><div class="v">${n.v}</div></div>`).join('');
+
+// 边：from -> to，phase 为点亮阶段（取目标节点所在阶段）
+const WE=[];
+function wedge(f,t,p){WE.push({from:f,to:t,phase:p});}
+for(let c=0;c<4;c++)for(let i=0;i<3;i++)wedge('n'+c+'-'+i,'n'+c+'-'+(i+1),c);
+for(let c=0;c<3;c++){
+  for(let i=0;i<4;i++)wedge('n'+c+'-'+i,'n'+(c+1)+'-'+i,c+1);
+  wedge('n'+c+'-1','n'+(c+1)+'-0',c+1);
+  if(c<2)wedge('n'+c+'-2','n'+(c+1)+'-1',c+1);
+}
+function wctrl(a,b){
+  if(Math.abs(b.x-a.x)<40){const o=Math.max(28,Math.abs(b.y-a.y)*.4);return [{x:a.x,y:a.y+o},{x:b.x,y:b.y-o}];}
+  const o=Math.max(60,Math.abs(b.x-a.x)*.45);return [{x:a.x+o,y:a.y},{x:b.x-o,y:b.y}];
+}
+function wcubic(a,b,c,d,t){const m=1-t;return{x:m*m*m*a.x+3*m*m*t*b.x+3*m*t*t*c.x+t*t*t*d.x,y:m*m*m*a.y+3*m*m*t*b.y+3*m*t*t*c.y+t*t*t*d.y};}
+const wsvg=$('#wfLines');let ws='';
+WE.forEach((e,i)=>{
+  const a=WN[e.from],b=WN[e.to],cp=wctrl(a,b);e.cp=cp;
+  ws+=`<path id="we${i}" d="M${a.x},${a.y} C${cp[0].x},${cp[0].y} ${cp[1].x},${cp[1].y} ${b.x},${b.y}" fill="none" stroke="#1a1a1a" stroke-width="1" opacity=".1"/>`;
+  ws+=`<circle id="wd${i}" r="3.4" fill="#cf2b25" opacity="0"/>`;
+});
+wsvg.innerHTML=ws;
+
+let wfStep=0,wfTimer=null,wfRAF=null,wfT=0;
+function wfApply(){
+  const cur=wfStep-1;
+  $$('.wf-node').forEach(n=>n.classList.remove('active','done'));
+  Object.values(WN).forEach(n=>{
+    const el=document.getElementById(n.id);if(!el)return;
+    if(n.phase<cur)el.classList.add('done');
+    else if(n.phase===cur)el.classList.add('active');
+  });
+  WE.forEach((e,i)=>{
+    const p=document.getElementById('we'+i);if(!p)return;
+    if(e.phase<=cur){p.setAttribute('stroke','#cf2b25');p.setAttribute('opacity',e.phase===cur?'.5':'.22');p.setAttribute('stroke-width',e.phase===cur?'1.5':'1');}
+    else{p.setAttribute('stroke','#1a1a1a');p.setAttribute('opacity','.1');p.setAttribute('stroke-width','1');}
+  });
+  const col=cur<0?null:WF[cur];
+  $('#wfPhase').innerHTML='阶段：<b>'+(cur<0?'待运行':col.tag+' · '+col.h)+'</b> · '+Math.max(0,wfStep)+'/4';
+  $('#wfNum').textContent=cur<0?'00':String(cur+1).padStart(2,'0');
+  $('#wfBadgeTitle').textContent=cur<0?'完整拓扑':col.h;
+  $('#wfBadgeEn').textContent=cur<0?'TOPOLOGY READY':col.en;
+  $('#wfBadgeNote').textContent=cur<0?'点击“运行”开始追踪知识蒸馏流程':col.note;
+}
+function wfFrame(ts){
+  wfT=ts/1000;
+  const cur=wfStep-1;
+  WE.forEach((e,i)=>{
+    const dot=document.getElementById('wd'+i);if(!dot)return;
+    if(e.phase>cur){dot.setAttribute('opacity','0');return;}
+    const a=WN[e.from],cp=e.cp,b=WN[e.to];
+    const u=(wfT*.32+i*.11)%1;
+    const pt=wcubic(a,cp[0],cp[1],b,u);
+    dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
+    dot.setAttribute('opacity',e.phase===cur?'.95':'.3');
+  });
+  wfRAF=requestAnimationFrame(wfFrame);
+}
+$('#wfStep').onclick=()=>{wfStep++;if(wfStep>4)wfStep=0;wfApply();};
+$('#wfReset').onclick=()=>{wfStep=0;clearInterval(wfTimer);wfTimer=null;$('#wfPlay').textContent='▶ 运行';wfApply();};
+$('#wfPlay').onclick=function(){
+  if(wfTimer){clearInterval(wfTimer);wfTimer=null;this.textContent='▶ 运行';return;}
+  if(wfStep>=4)wfStep=0;
+  this.textContent='❚❚ 暂停';
+  wfApply();
+  wfTimer=setInterval(()=>{
+    wfStep++;wfApply();
+    if(wfStep>=4){clearInterval(wfTimer);wfTimer=null;$('#wfPlay').textContent='▶ 运行';}
+  },1400);
+};
+window.addEventListener('resize',()=>{if($('#graph').classList.contains('on'))resizeCanvas();});
+setTimeout(wfApply,80);
+wfRAF=requestAnimationFrame(wfFrame);
+
+/* ---------- Activity ---------- */
+const acts=[
+ ['2026-12-04','来源登记','登记 E:/论文 下 19 篇设计学论文，建立只追加的来源清单','S01–S19'],
+ ['2026-12-04','类型判定','按分类判定顺序抽取 6 类知识元，共 99 条','99 KU'],
+ ['2026-12-04','证据绑定','每条知识元绑定来源编号，状态由证据派生','已核验'],
+ ['2026-12-04','关系构建','按 11 种受控谓词建立 100 条有向关系','100 REL'],
+ ['2026-12-04','门禁检查','检查孤立节点，补建关系至 0 孤立','PASS'],
+ ['2026-12-04','图谱导出','生成散点力导向图谱与静态工作台','HTML'],
+];
+$('#actList').innerHTML='<table><thead><tr><th style="width:100px">时间</th><th style="width:110px">环节</th><th>记录</th><th style="width:90px">产物</th></tr></thead><tbody>'+
+ acts.map(a=>`<tr><td class="mini">${a[0]}</td><td><b>${a[1]}</b></td><td>${a[2]}</td><td><span class="pill">${a[3]}</span></td></tr>`).join('')+'</tbody></table>';
+
+/* ---------- Structure ---------- */
+const CLUSTERS=[
+ ['非遗数字化传承','扎染 · 螺钿 · 皮影戏 · 五禽戏 · 刺绣的数字化记录、转译与活态传播',['S01','S05','S17','S18','S19']],
+ ['AIGC 与生成式设计','AIGC、FLUX、LoRA、ControlNet 与专业语义映射驱动的生成式设计流程',['S01','S15','S05']],
+ ['具身交互与体验设计','以身体感知、动作参与和环境反馈为核心的交互范式与原型系统',['S05','S07','S09']],
+ ['适老化与包容性设计','面向老年人认知与行动特点的适老化产品、VR训练与社区服务系统',['S08','S13','S16']],
+ ['视觉传达与符号转译','传统视觉符号、情感符号、观看秩序与感知重构的视觉设计研究',['S02','S03','S06','S11','S14']],
+];
+$('#clusterBox').innerHTML=CLUSTERS.map((c,i)=>`<div class="panel" style="margin-bottom:10px"><b style="color:var(--red)">0${i+1}</b> &nbsp;<b>${c[0]}</b>
+  <div class="note" style="margin:4px 0 6px">${c[1]}</div>
+  <div>${c[2].map(s=>`<span class="tag">${s} ${(D.sources.find(x=>x.id===s)||{}).title||''}</span>`).join('')}</div></div>`).join('');
+$('#structBrowse').innerHTML=Object.entries(D.types).map(([k,v])=>{
+  const us=D.units.filter(u=>u.type===k);
+  return `<div style="margin-bottom:12px"><b>${v}</b> <span class="mini">（${us.length}）</span><div>${us.map(u=>`<span class="tag">${u.name}</span>`).join('')}</div></div>`;
+}).join('');
+
+/* ---------- Sources ---------- */
+$('#srcBody').innerHTML=D.sources.map(s=>`<tr>
+  <td class="mono mini">${s.id}</td>
+  <td><div class="src-title">${s.title}</div><div class="mini">${s.file}</div></td>
+  <td>${s.author}</td><td class="mono">${s.year}</td>
+  <td class="mini">${s.keywords.join(' · ')}</td>
+  <td><span class="pill">${s.source_type}</span></td></tr>`).join('');
+
+initGraph();
+</script>
+</body>
+</html>
